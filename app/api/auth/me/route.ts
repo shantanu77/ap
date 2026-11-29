@@ -3,7 +3,7 @@ import { getAuthenticatedKid, kidProfileDTO, KID_AVATARS, cleanKidName } from "@
 import { prisma } from "@/lib/prisma";
 
 export async function GET() {
-  const kid = await getAuthenticatedKid();
+  const kid = await getAuthenticatedKid({ renewSession: true });
   if (!kid) return NextResponse.json({ error: "Please sign in to continue." }, { status: 401 });
   return NextResponse.json({ profile: kidProfileDTO(kid) });
 }

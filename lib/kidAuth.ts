@@ -7,7 +7,9 @@ import { KID_AVATARS } from "@/lib/kidProfile";
 
 export const KID_SESSION_COOKIE = "ap_kid_session";
 export { KID_AVATARS } from "@/lib/kidProfile";
-const SESSION_DAYS = 180;
+const DAY_SECONDS = 24 * 60 * 60;
+const SESSION_MAX_AGE = 180 * DAY_SECONDS;
+const SESSION_RENEWAL_WINDOW_MS = 30 * DAY_SECONDS * 1000;
 const OTP_MINUTES = 10;
 
 function secret() {
@@ -70,21 +72,24 @@ export function requestAddressHash(request: Request) {
   return hashRequestValue(`request-address:${address}`);
 }
 
-export async function createKidSession(kidId: string) {
-  const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(Date.now() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-  await prisma.authSession.create({ data: { kidId, tokenHash: hashSession(token), expiresAt } });
-  const cookieStore = await cookies();
+function setSessionCookie(cookieStore: Awaited<ReturnType<typeof cookies>>, token: string, expiresAt: Date) {
   cookieStore.set(KID_SESSION_COOKIE, token, {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
     path: "/",
-    expires: expiresAt,
+    maxAge: Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000)),
   });
 }
 
-export async function getAuthenticatedKid() {
+export async function createKidSession(kidId: string) {
+  const token = randomBytes(32).toString("base64url");
+  const expiresAt = new Date(Date.now() + SESSION_MAX_AGE * 1000);
+  await prisma.authSession.create({ data: { kidId, tokenHash: hashSession(token), expiresAt } });
+  setSessionCookie(await cookies(), token, expiresAt);
+}
+
+export async function getAuthenticatedKid({ renewSession = false } = {}) {
   const cookieStore = await cookies();
   const token = cookieStore.get(KID_SESSION_COOKIE)?.value;
   if (!token) return null;
@@ -92,19 +97,20 @@ export async function getAuthenticatedKid() {
     where: { tokenHash: hashSession(token) },
     include: { kid: true },
   });
-  if (!session || session.revokedAt || session.expiresAt <= new Date() || !session.kid.email) return null;
-
   const now = new Date();
-  if (session.expiresAt.getTime() - now.getTime() < 30 * 24 * 60 * 60 * 1000) {
-    const expiresAt = new Date(now.getTime() + SESSION_DAYS * 24 * 60 * 60 * 1000);
-    await prisma.authSession.update({ where: { id: session.id }, data: { expiresAt, lastSeenAt: now } });
-    cookieStore.set(KID_SESSION_COOKIE, token, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
-      path: "/",
-      expires: expiresAt,
-    });
+  if (!session || session.revokedAt || session.expiresAt <= now || !session.kid.email) return null;
+
+  if (renewSession) {
+    let expiresAt = session.expiresAt;
+    if (expiresAt.getTime() - now.getTime() <= SESSION_RENEWAL_WINDOW_MS) {
+      expiresAt = new Date(now.getTime() + SESSION_MAX_AGE * 1000);
+      const renewed = await prisma.authSession.updateMany({
+        where: { id: session.id, revokedAt: null, expiresAt: { gt: now } },
+        data: { expiresAt, lastSeenAt: now },
+      });
+      if (!renewed.count) return null;
+    }
+    setSessionCookie(cookieStore, token, expiresAt);
   }
   return session.kid;
 }
