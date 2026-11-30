@@ -1,3 +1,4 @@
+import MathText from "@/components/genius/MathText";
 import SpeechPlayer from "@/components/genius/SpeechPlayer";
 import { learningSummaryForNodes, summaryNarrationForNodes } from "@/lib/geniusNarration";
 import type { GeniusNode } from "@/types/genius";
@@ -19,10 +20,10 @@ export default function SavedLearningSummary({ nodes }: { nodes: GeniusNode[] })
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         {sections.map((section) => (
           <article key={section.nodeId} className="rounded-2xl border border-white bg-white/80 p-4 shadow-sm">
-            <h3 className="font-black text-violet-950">{section.title}</h3>
+            <h3 className="font-black text-violet-950"><MathText text={section.title} /></h3>
             <ul className="mt-2 space-y-2">
               {section.points.map((point, index) => (
-                <li key={`${point}-${index}`} className="flex gap-2 text-sm leading-6 text-slate-700"><span aria-hidden>⭐</span><span>{point}</span></li>
+                <li key={`${point}-${index}`} className="flex gap-2 text-sm leading-6 text-slate-700"><span aria-hidden>⭐</span><span><MathText text={point} /></span></li>
               ))}
             </ul>
           </article>

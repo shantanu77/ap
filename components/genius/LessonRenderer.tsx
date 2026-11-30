@@ -217,8 +217,8 @@ export default function LessonRenderer({
     <article className="space-y-4">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          {node.promptLabel && <p className="text-xs font-black uppercase tracking-widest text-violet-600 mb-1">You explored: {node.promptLabel}</p>}
-          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950">{node.title}</h2>
+          {node.promptLabel && <p className="text-xs font-black uppercase tracking-widest text-violet-600 mb-1">You explored: <MathText text={node.promptLabel} /></p>}
+          <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-950"><MathText text={node.title} /></h2>
           <p className="text-xs text-slate-400 mt-1">Grade {node.studyLevel} • about {node.estimatedReadMinutes} min</p>
         </div>
         <ReadAloudButton node={node} />

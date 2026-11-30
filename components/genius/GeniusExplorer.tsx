@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/genius/MathText";
 import { FormEvent, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import LessonRenderer from "@/components/genius/LessonRenderer";
@@ -193,7 +194,7 @@ export default function GeniusExplorer({ id, saved = false }: { id: string; save
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <Link href={saved ? "/genius-corner/saved" : "/genius-corner"} className="text-xs font-bold text-violet-700 hover:underline">← {saved ? "Saved Topics" : "Genius Corner"}</Link>
-            <h1 className="font-black text-slate-950 truncate max-w-xl">{exploration.displayTitle}</h1>
+            <h1 className="font-black text-slate-950 truncate max-w-xl"><MathText text={exploration.displayTitle} /></h1>
           </div>
           <div className="flex max-w-full flex-wrap items-center gap-2">
             {!saved && (
@@ -223,7 +224,7 @@ export default function GeniusExplorer({ id, saved = false }: { id: string; save
             <div key={node.id} className="flex items-center gap-2">
               {index > 0 && <span className="text-violet-300">→</span>}
               <a href={`#node-${node.id}`} className="rounded-full bg-violet-50 text-violet-800 px-3 py-1.5 text-xs font-bold hover:bg-violet-100 max-w-52 truncate">
-                {index === 0 ? `${subjectEmoji} Start` : node.promptLabel || node.title}
+                {index === 0 ? `${subjectEmoji} Start` : <MathText text={node.promptLabel || node.title} />}
               </a>
             </div>
           ))}
@@ -240,11 +241,11 @@ export default function GeniusExplorer({ id, saved = false }: { id: string; save
       {exploration.content.curriculumResearch && (
         <details className="mb-7 rounded-2xl bg-white border border-slate-200 p-4 text-sm text-slate-700">
           <summary className="cursor-pointer font-black text-slate-900">📚 Curriculum basis and research sources</summary>
-          <p className="mt-3">{exploration.content.curriculumResearch.summary}</p>
-          <p className="mt-2 text-xs text-slate-500">{exploration.content.curriculumResearch.scopeNote}</p>
+          <p className="mt-3"><MathText text={exploration.content.curriculumResearch.summary} /></p>
+          <p className="mt-2 text-xs text-slate-500"><MathText text={exploration.content.curriculumResearch.scopeNote} /></p>
           <ul className="mt-3 list-disc pl-5 space-y-1">
             {exploration.content.curriculumResearch.sources.map((source) => (
-              <li key={`${source.url}-${source.title}`}><a className="font-bold text-violet-700 underline" href={source.url} target="_blank" rel="noreferrer">{source.title}</a> <span className="text-slate-500">— {source.relevance}</span></li>
+              <li key={`${source.url}-${source.title}`}><a className="font-bold text-violet-700 underline" href={source.url} target="_blank" rel="noreferrer"><MathText text={source.title} /></a> <span className="text-slate-500">— <MathText text={source.relevance} /></span></li>
             ))}
           </ul>
         </details>
@@ -277,7 +278,7 @@ export default function GeniusExplorer({ id, saved = false }: { id: string; save
                   {node.exploreChoices.map((item) => (
                     <button key={item.id} onClick={() => expand(node, item.label, item.intent, undefined, item.level)} disabled={Boolean(action)} className="rounded-2xl bg-white/10 border border-white/10 hover:bg-white/20 disabled:opacity-50 p-4 text-left transition">
                       <span className="text-2xl">{item.emoji}</span>
-                      <span className="block text-sm font-black mt-2">{item.label}</span>
+                      <span className="block text-sm font-black mt-2"><MathText text={item.label} /></span>
                       {action === item.label && <span className="block text-xs text-cyan-200 mt-1">Growing this idea… ⚛️</span>}
                     </button>
                   ))}

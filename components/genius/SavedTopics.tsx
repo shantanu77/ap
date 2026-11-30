@@ -1,5 +1,6 @@
 "use client";
 
+import MathText from "@/components/genius/MathText";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { SavedTopicSummary } from "@/types/genius";
@@ -67,7 +68,7 @@ export default function SavedTopics() {
                   <span className="rounded-full bg-amber-100 text-amber-800 px-2 py-1 text-xs font-bold">Grade {topic.defaultLevel}</span>
                 </div>
               </div>
-              <h2 className="font-black text-lg text-slate-950 mt-4 group-hover:text-violet-700">{topic.displayTitle}</h2>
+              <h2 className="font-black text-lg text-slate-950 mt-4 group-hover:text-violet-700"><MathText text={topic.displayTitle} /></h2>
               <p className="text-[10px] uppercase tracking-wider font-black text-violet-600 mt-1">{topic.subject}</p>
               <p className="text-xs text-slate-400 mt-2">{topic.nodeCount} learning {topic.nodeCount === 1 ? "card" : "cards"} • saved {new Date(topic.savedAt).toLocaleDateString()}</p>
             </Link>

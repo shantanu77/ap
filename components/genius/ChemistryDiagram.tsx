@@ -153,7 +153,7 @@ function ConceptMap({ labels, activeIndex, disabled = false, onSelect }: { label
       </svg>
       <div className={`relative z-10 rounded-3xl text-white p-5 max-w-52 text-center shadow-xl border-4 border-white transition-all duration-300 ${activeIndex === 0 ? "bg-cyan-600 scale-110 ring-4 ring-cyan-200" : "bg-violet-700"}`}>
         <span className="text-2xl">⚗️</span>
-        <p className="font-black leading-tight mt-1">{center}</p>
+        <p className="font-black leading-tight mt-1"><MathText text={center} /></p>
       </div>
       {visibleBranches.map((label, index) => {
         const angle = (Math.PI * 2 * index) / Math.max(1, visibleBranches.length) - Math.PI / 2;
@@ -169,7 +169,7 @@ function ConceptMap({ labels, activeIndex, disabled = false, onSelect }: { label
             className={`absolute z-10 -translate-x-1/2 -translate-y-1/2 rounded-2xl border-2 px-3 py-2 text-center text-xs sm:text-sm font-bold shadow-sm max-w-40 transition-all duration-300 ${active ? "bg-cyan-100 border-cyan-500 text-cyan-950 scale-110 ring-2 ring-cyan-200" : "bg-white border-violet-200 text-violet-950"}`}
             style={{ left: `${left}%`, top: `${top}%` }}
           >
-            {["👀", "⚛️", "🔍", "🌍", "💡"][index]} {label}
+            {["👀", "⚛️", "🔍", "🌍", "💡"][index]} <MathText text={label} />
           </button>
         );
       })}
@@ -231,7 +231,7 @@ function CompoundFormationDiagram({ labels }: { labels: string[] }) {
     <div className="rounded-3xl bg-slate-950 p-4 sm:p-6 text-white">
       <p className="text-center text-sm font-bold text-cyan-100 mb-3">Tap a label: the atoms and bonds in the model will respond.</p>
       <div className="flex flex-wrap justify-center gap-2 mb-4">
-        {labels.slice(0, 6).map((label, index) => <button key={`${label}-${index}`} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)} className={`rounded-full px-3 py-2 text-xs sm:text-sm font-black transition ${selected === index ? "bg-cyan-300 text-slate-950 ring-2 ring-cyan-100" : "bg-white/10 hover:bg-white/20"}`}>{label}</button>)}
+        {labels.slice(0, 6).map((label, index) => <button key={`${label}-${index}`} type="button" aria-pressed={selected === index} onClick={() => setSelected(index)} className={`rounded-full px-3 py-2 text-xs sm:text-sm font-black transition ${selected === index ? "bg-cyan-300 text-slate-950 ring-2 ring-cyan-100" : "bg-white/10 hover:bg-white/20"}`}><MathText text={label} /></button>)}
       </div>
       <svg viewBox="0 0 600 250" className="w-full h-auto" role="img" aria-label={`Interactive model focusing on ${activeLabel}; atoms combine to form a water molecule`}>
         <text x="125" y="35" textAnchor="middle" fill="#cbd5e1" fontSize="14" fontWeight="800">ATOMS BEFORE</text>
@@ -242,8 +242,8 @@ function CompoundFormationDiagram({ labels }: { labels: string[] }) {
         <line x1="430" y1="125" x2="485" y2="125" stroke={isBond ? "#facc15" : "#e2e8f0"} strokeWidth={isBond ? 12 : 7} className="transition-all duration-300" />
         <line x1="485" y1="125" x2="540" y2="125" stroke={isBond ? "#facc15" : "#e2e8f0"} strokeWidth={isBond ? 12 : 7} className="transition-all duration-300" />
         {atom(420, 125, "H", makesMolecule && (selected === 2 || isHydrogen), "h1-water")}{atom(485, 125, "O", makesMolecule && (selected === 2 || isOxygen), "o-water")}{atom(550, 125, "H", makesMolecule && (selected === 2 || isHydrogen), "h2-water")}
-        <text x="300" y="225" textAnchor="middle" fill="#bae6fd" fontSize="13">The glowing outline tracks your selected part: {activeLabel}</text>
       </svg>
+      <p className="mb-3 text-center text-sm text-cyan-200">The glowing outline tracks your selected part: <MathText text={activeLabel} /></p>
       <p className="rounded-xl bg-white/10 p-3 text-center text-sm" aria-live="polite">
         {selected === 0 ? "Hydrogen atoms are the two smaller blue atoms in the model." : selected === 1 ? "Oxygen is the larger pink atom; one oxygen joins with two hydrogen atoms in each water molecule." : selected === 2 ? "A water molecule has two hydrogen atoms bonded to one oxygen atom: H₂O." : "Chemical bonds hold the atoms together in a molecule; they are not drawn to scale."}
       </p>
@@ -258,7 +258,7 @@ function ProcessDiagram({ labels, activeIndex, activeLabel }: { labels: string[]
         <div key={`${label}-${index}`} className="contents">
           <div className={`rounded-2xl border-2 p-4 text-center shadow-sm transition-all duration-300 ${activeIndex === index || (activeLabel !== null && activeLabel.toLowerCase() === label.toLowerCase()) ? "bg-cyan-100 border-cyan-500 scale-105 ring-2 ring-cyan-200" : activeIndex !== null ? "bg-white border-cyan-100 opacity-50" : "bg-white border-cyan-100"}`}>
             <span className="inline-grid place-items-center w-8 h-8 rounded-full bg-cyan-500 text-white text-xs font-black">{index + 1}</span>
-            <p className="mt-2 text-xs sm:text-sm font-black text-slate-800 leading-tight">{label}</p>
+            <p className="mt-2 text-xs sm:text-sm font-black text-slate-800 leading-tight"><MathText text={label} /></p>
           </div>
           {index < Math.min(labels.length, 6) - 1 && <span className="self-center text-center text-violet-500 font-black rotate-90 sm:rotate-0">→</span>}
         </div>
@@ -281,7 +281,7 @@ function BeforeAfterDiagram({ labels, activeIndex }: { labels: string[]; activeI
             <p className="text-3xl">{side.emoji}</p>
             <p className="font-black text-slate-900 mt-2">{side.title}</p>
             <ul className="mt-2 space-y-1">
-              {(side.labels.length ? side.labels : ["Observe the change"]).map((label) => <li key={label} className={`rounded px-1 text-sm transition-all ${activeIndex !== null && labels[activeIndex] === label ? "bg-amber-200 font-black text-slate-950" : activeIndex !== null ? "opacity-50" : "text-slate-700"}`}>• {label}</li>)}
+              {(side.labels.length ? side.labels : ["Observe the change"]).map((label) => <li key={label} className={`rounded px-1 text-sm transition-all ${activeIndex !== null && labels[activeIndex] === label ? "bg-amber-200 font-black text-slate-950" : activeIndex !== null ? "opacity-50" : "text-slate-700"}`}>• <MathText text={label} /></li>)}
             </ul>
           </div>
           {index === 0 && <span className="self-center text-center text-2xl text-violet-500 font-black rotate-90 sm:rotate-0">→</span>}
@@ -316,7 +316,7 @@ function ParticleScene({ labels, activeIndex = null }: { labels: string[]; activ
       <div className="flex flex-wrap gap-2 mt-3 justify-center">
         {legend.map((label, index) => (
           <span key={`${label}-${index}`} className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold transition ${activeIndex === index ? "bg-yellow-100 border-yellow-400 text-slate-950" : "bg-white border-slate-200 text-slate-700"}`}>
-            <i className={`w-2.5 h-2.5 rounded-full ${colors[index]}`} /> {label}
+            <i className={`w-2.5 h-2.5 rounded-full ${colors[index]}`} /> <MathText text={label} />
           </span>
         ))}
       </div>
@@ -332,7 +332,7 @@ function ScaleDiagram({ labels, activeIndex }: { labels: string[]; activeIndex: 
         {labels.slice(0, 7).map((label, index) => (
           <div key={`${label}-${index}`} className={`text-center px-1 rounded transition-all ${activeIndex === index ? "bg-violet-100 scale-110" : activeIndex !== null ? "opacity-45" : ""}`}>
             <span className={`block w-1 h-3 mx-auto -mt-3 mb-2 ${activeIndex === index ? "bg-violet-700" : "bg-slate-400"}`} />
-            <span className={`text-[10px] sm:text-xs font-bold leading-tight ${activeIndex === index ? "text-violet-950" : "text-slate-700"}`}>{label}</span>
+            <span className={`text-[10px] sm:text-xs font-bold leading-tight ${activeIndex === index ? "text-violet-950" : "text-slate-700"}`}><MathText text={label} /></span>
           </div>
         ))}
       </div>
@@ -352,7 +352,19 @@ function CoordinateGrid({ labels, activeLabel }: { labels: string[]; activeLabel
       {Array.from({ length: 11 }).map((_, index) => <g key={index}><line x1={30 + index * 26} y1="30" x2={30 + index * 26} y2="270" stroke="#e2e8f0" /><line x1="30" y1={30 + index * 24} x2="290" y2={30 + index * 24} stroke="#e2e8f0" /></g>)}
       <line x1="30" y1="150" x2="294" y2="150" stroke="#475569" strokeWidth="2" /><line x1="160" y1="274" x2="160" y2="26" stroke="#475569" strokeWidth="2" />
       <text x="296" y="145" className="fill-slate-700 text-[11px]">x</text><text x="166" y="25" className="fill-slate-700 text-[11px]">y</text>
-      {points.map((point, index) => { const active = activeLabel === point.label; return <g key={`${point.label}-${index}`} className="transition-all"><circle cx={toX(point.x)} cy={toY(point.y)} r={active ? 10 : 6} fill={active ? "#f59e0b" : "#7c3aed"} stroke={active ? "#fef3c7" : "none"} strokeWidth="4" /><text x={toX(point.x) + 8} y={toY(point.y) - 8} className="fill-violet-800 text-[10px] font-bold">{point.label}</text></g>; })}
+      {points.map((point, index) => {
+        const active = activeLabel === point.label;
+        const x = toX(point.x);
+        const y = toY(point.y);
+        return (
+          <g key={`${point.label}-${index}`} className="transition-all">
+            <circle cx={x} cy={y} r={active ? 10 : 6} fill={active ? "#f59e0b" : "#7c3aed"} stroke={active ? "#fef3c7" : "none"} strokeWidth="4" />
+            <foreignObject x={x + 8} y={y - 20} width={100} height={36} className="overflow-visible">
+              <div className="text-[10px] font-bold text-violet-800"><MathText text={point.label} /></div>
+            </foreignObject>
+          </g>
+        );
+      })}
     </svg>
   );
 }
@@ -420,7 +432,7 @@ export default function ChemistryDiagram({
           </div>
           {activeLabel && (
             <p className="mt-3 rounded-xl bg-cyan-50 p-3 text-sm text-cyan-950" aria-live="polite">
-              <strong className="block">{activeLabel}</strong>
+              <strong className="block"><MathText text={activeLabel} /></strong>
               <span><MathText text={exploringLabel === `Explore: ${activeLabel}` ? "Building a detailed explanation with examples…" : details[activeIndex ?? -1] || block.caption} /></span>
             </p>
           )}
